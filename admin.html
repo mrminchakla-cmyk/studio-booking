@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #000; color: #fff; padding: 20px; max-width: 1200px; margin: 0 auto; }
+        .header { background: #1c1c1e; padding: 24px 32px; border-radius: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2c2c2e; }
+        .header h1 { font-size: 28px; font-weight: 700; }
+        .filters { background: #1c1c1e; padding: 20px 24px; border-radius: 16px; margin-bottom: 24px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; border: 1px solid #2c2c2e; }
+        .filters input, .filters select { padding: 10px 14px; border-radius: 12px; border: 1px solid #2c2c2e; font-size: 14px; background: #000; color: #fff; outline: none; }
+        .filters button { padding: 10px 24px; border-radius: 12px; border: none; background: #fff; color: #000; font-weight: 600; cursor: pointer; }
+        .bookings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+        .booking-card { background: #1c1c1e; border-radius: 16px; padding: 20px 24px; border: 1px solid #2c2c2e; transition: transform 0.2s; border-left: 4px solid #34c759; }
+        .booking-card:hover { transform: translateY(-2px); }
+        .booking-card .date-time { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .booking-card .client { color: #8e8e93; font-size: 14px; margin-bottom: 4px; }
+        .booking-card .meta { color: #6c6c70; font-size: 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .booking-card .status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .booking-card .status.waiting { background: #ffc107; color: #000; }
+        .booking-card .status.confirmed { background: #34c759; color: #000; }
+        .booking-card .status.active { background: #34c759; color: #000; }
+        .booking-card .status.rejected { background: #ff4444; color: #fff; }
+        .booking-card .status.cancelled { background: #6c6c70; color: #fff; }
+        .booking-card .status.stolen { background: #ff4444; color: #fff; border: 2px solid #ff4444; }
+        .booking-card .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .booking-card .actions button { padding: 6px 14px; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        .booking-card .actions button:active { transform: scale(0.95); }
+        .booking-card .actions .confirm { background: #34c759; color: #000; }
+        .booking-card .actions .reject { background: #ff4444; color: #fff; }
+        .booking-card .actions .cancel { background: #ff4444; color: #fff; }
+        .booking-card .actions .check { background: #4a8aff; color: #fff; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #6c6c70; }
+        @media (prefers-color-scheme: light) {
+            body { background: #f2f2f7; color: #000; }
+            .header { background: #fff; border-color: #e5e5ea; }
+            .filters { background: #fff; border-color: #e5e5ea; }
+            .filters input, .filters select { background: #f2f2f7; border-color: #e5e5ea; color: #000; }
+            .booking-card { background: #fff; border-color: #e5e5ea; }
+            .booking-card .client { color: #6c6c70; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👑 Админ-панель</h1>
+        <div style="font-size:14px; opacity:0.7;">Всего: <span id="totalCount">0</span></div>
+    </div>
+
+    <div class="filters">
+        <input type="date" id="filterDate">
+        <select id="filterStatus">
+            <option value="">Все статусы</option>
+            <option value="waiting">⏳ Ожидают</option>
+            <option value="confirmed">✅ Подтверждены</option>
+            <option value="active">✅ Активны</option>
+            <option value="rejected">❌ Отклонены</option>
+            <option value="cancelled">❌ Отменены</option>
+            <option value="stolen">🟥 Украдены</option>
+        </select>
+        <button onclick="loadBookings()">🔄 Обновить</button>
+        <button onclick="resetFilters()" style="background:#6c6c70; color:#fff;">Сбросить</button>
+    </div>
+
+    <div class="bookings-grid" id="bookingsGrid"></div>
+
+    <script>
+        const API_URL = window.location.origin;
+
+        async function loadBookings() {
+            const date = document.getElementById('filterDate').value;
+            const status = document.getElementById('filterStatus').value;
+            let url = API_URL + '/api/bookings?';
+            if (date) url += 'date=' + date + '&';
+            if (status) url += 'status=' + status + '&';
+
+            try {
+                const response = await fetch(url);
+                const bookings = await response.json();
+                renderBookings(bookings);
+                document.getElementById('totalCount').textContent = bookings.length;
+            } catch (error) {
+                document.getElementById('bookingsGrid').innerHTML = '<div class="empty-state">❌ Ошибка загрузки</div>';
+            }
+        }
+
+        function renderBookings(bookings) {
+            const grid = document.getElementById('bookingsGrid');
+            if (bookings.length === 0) {
+                grid.innerHTML = '<div class="empty-state">📭 Нет броней</div>';
+                return;
+            }
+
+            const statusMap = {
+                'waiting': '⏳ Ожидает',
+                'confirmed': '✅ Подтверждена',
+                'active': '✅ Активна',
+                'rejected': '❌ Отклонена',
+                'cancelled': '❌ Отменена',
+                'stolen': '🟥 УКРАДЕНА'
+            };
+
+            grid.innerHTML = bookings.map(b => `
+                <div class="booking-card" style="border-left-color: ${b.status === 'waiting' ? '#ffc107' : b.status === 'confirmed' || b.status === 'active' ? '#34c759' : '#ff4444'}">
+                    <div class="date-time">📅 ${b.date}</div>
+                    <div style="font-size:16px; font-weight:600;">🕐 ${b.time}</div>
+                    <div class="client">👤 ${b.client_name || 'Аноним'}</div>
+                    ${b.client_phone ? `<div class="client">📞 ${b.client_phone}</div>` : ''}
+                    <div class="client">🎵 ${b.service || 'Не указана'} · 💰 ${b.price || '0 ₽'}</div>
+                    <div class="meta">
+                        <span>🆔 #${b.booking_id || b.id}</span>
+                        <span class="status ${b.status}">${statusMap[b.status] || b.status}</span>
+                    </div>
+                    <div class="actions">
+                        ${b.status === 'waiting' ? `
+                            <button class="confirm" onclick="updateStatus(${b.id}, 'confirmed')">✅ Подтвердить</button>
+                            <button class="reject" onclick="updateStatus(${b.id}, 'rejected')">❌ Отклонить</button>
+                            ${b.check_image ? `<button class="check" onclick="viewCheck('${b.check_image}')">📎 Чек</button>` : ''}
+                        ` : ''}
+                        ${b.status === 'confirmed' || b.status === 'active' ? `
+                            <button class="cancel" onclick="updateStatus(${b.id}, 'cancelled')">✕ Отменить</button>
+                        ` : ''}
+                        ${b.status === 'stolen' ? `
+                            <button class="cancel" onclick="deleteBooking(${b.id})">🗑 Удалить</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function updateStatus(id, status) {
+            if (!confirm(`Изменить статус брони #${id} на "${status}"?`)) return;
+            try {
+                const response = await fetch(API_URL + '/api/bookings/' + id + '/status', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                if (response.ok) { alert('✅ Статус обновлён!'); loadBookings(); }
+                else alert('❌ Ошибка');
+            } catch (error) { alert('❌ Ошибка соединения'); }
+        }
+
+        async function deleteBooking(id) {
+            if (!confirm(`Удалить бронь #${id}?`)) return;
+            try {
+                const response = await fetch(API_URL + '/api/bookings/' + id, { method: 'DELETE' });
+                if (response.ok) { alert('✅ Бронь удалена'); loadBookings(); }
+                else alert('❌ Ошибка');
+            } catch (error) { alert('❌ Ошибка соединения'); }
+        }
+
+        function viewCheck(filename) {
+            window.open(API_URL + '/api/check/' + filename, '_blank');
+        }
+
+        function resetFilters() {
+            document.getElementById('filterDate').value = '';
+            document.getElementById('filterStatus').value = '';
+            loadBookings();
+        }
+
+        loadBookings();
+        setInterval(loadBookings, 30000);
+    </script>
+</body>
+</html>

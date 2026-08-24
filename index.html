@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Студия</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #000; color: #fff; min-height: 100vh; display: flex; justify-content: center; padding-bottom: 80px; }
+        .app { max-width: 400px; width: 100%; padding: 20px 16px 0; }
+
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .emoji-bw { filter: grayscale(1) contrast(200%) brightness(200%); display: inline-block; }
+
+        @keyframes jelly {
+            0% { transform: scale(1, 1); }
+            25% { transform: scale(0.9, 1.1); }
+            50% { transform: scale(1.1, 0.9); }
+            75% { transform: scale(0.95, 1.05); }
+            100% { transform: scale(1, 1); }
+        }
+        .jelly { animation: jelly 0.5s ease; }
+
+        .header { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; padding: 0 0 10px; position: relative; }
+        .header .logo { height: 225px; width: auto; max-width: 100%; filter: grayscale(1) contrast(200%) brightness(200%); border-radius: 12px; display: block; pointer-events: none; user-select: none; }
+        .status-badge { font-size: 14px; background: #1c1c1e; padding: 8px 18px; border-radius: 30px; color: #8e8e93; border: 1px solid #2c2c2e; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; margin-top: -40px; position: relative; z-index: 2; cursor: pointer; transition: 0.15s; }
+        .status-badge:hover { background: #2c2c2e; }
+        .status-badge .dot { display: inline-block; width: 8px; height: 8px; background: #34c759; border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .page-header { display: flex; align-items: center; gap: 16px; padding: 8px 0 20px; }
+        .back-btn { background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; padding: 0 4px; line-height: 1; }
+        .back-btn:active { transform: scale(0.9); }
+        .page-header h2 { font-size: 22px; font-weight: 700; }
+
+        .subhead { font-size: 15px; color: #8e8e93; margin-bottom: 20px; text-align: center; }
+
+        .info-card { background: #1c1c1e; border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid #2c2c2e; cursor: pointer; transition: 0.15s; }
+        .info-card:active { transform: scale(0.97); }
+        .info-card h3 { font-size: 17px; margin-bottom: 6px; }
+        .info-card p { color: #8e8e93; font-size: 14px; line-height: 1.6; }
+
+        .home-buttons { display: flex; gap: 12px; margin-bottom: 20px; }
+        .home-btn { flex: 1; padding: 16px; background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s; }
+        .home-btn:active { transform: scale(0.95); background: #2c2c2e; }
+        .home-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; filter: grayscale(1) contrast(200%) brightness(200%); }
+
+        .price-card { background: #1c1c1e; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #2c2c2e; cursor: pointer; position: relative; transition: 0.15s; }
+        .price-card:active { transform: scale(0.98); background: #2c2c2e; }
+        .price-card .title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+        .price-card .sub { color: #8e8e93; font-size: 13px; margin-bottom: 6px; }
+        .price-card .price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price-card .price { font-size: 20px; font-weight: 700; }
+        .price-card .discount { position: absolute; top: 12px; right: 16px; font-size: 13px; font-weight: 600; color: #34c759; background: rgba(52,199,89,0.15); padding: 2px 10px; border-radius: 12px; }
+        .price-card .old-price { color: #6c6c70; font-size: 14px; text-decoration: line-through; margin-right: 8px; }
+        .price-card .badge { font-size: 12px; color: #8e8e93; background: #2c2c2e; padding: 2px 10px; border-radius: 12px; }
+
+        #modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 9999; justify-content: center; align-items: center; padding: 20px; }
+        #modal.show { display: flex; }
+        #modal .box { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 24px; padding: 28px 24px; max-width: 380px; width: 100%; position: relative; }
+        #modal .box .close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #8e8e93; font-size: 28px; cursor: pointer; line-height: 1; }
+        #modal .box .close:active { transform: scale(0.9); }
+        #modal .box .t { font-size: 22px; font-weight: 700; margin-bottom: 2px; padding-right: 30px; }
+        #modal .box .s { color: #8e8e93; font-size: 14px; margin-bottom: 12px; }
+        #modal .box .p { font-size: 28px; font-weight: 700; margin: 8px 0 12px; }
+        #modal .box .p .o { color: #6c6c70; font-size: 18px; text-decoration: line-through; font-weight: 400; margin-left: 8px; }
+        #modal .box .d { color: #8e8e93; font-size: 15px; line-height: 1.7; margin-bottom: 16px; }
+        #modal .box .btn { width: 100%; padding: 16px; border: none; border-radius: 16px; background: #fff; color: #000; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        #modal .box .btn:active { transform: scale(0.97); }
+
+        #modalGear { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 9999; justify-content: center; align-items: center; padding: 20px; }
+        #modalGear.show { display: flex; }
+        #modalGear .box { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 24px; padding: 28px 24px; max-width: 380px; width: 100%; position: relative; }
+        #modalGear .box .close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #8e8e93; font-size: 28px; cursor: pointer; line-height: 1; }
+        #modalGear .box .mtitle { font-size: 22px; font-weight: 700; margin-bottom: 16px; padding-right: 30px; }
+        #modalGear .box .item { padding: 8px 0; border-bottom: 1px solid #2c2c2e; }
+        #modalGear .box .item:last-child { border-bottom: none; }
+        #modalGear .box .item .name { font-weight: 600; }
+        #modalGear .box .item .desc { color: #8e8e93; font-size: 14px; }
+
+        .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 16px 0; }
+        .slot { padding: 10px 0; text-align: center; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s; border: none; }
+        .slot:active { transform: scale(0.96); }
+        .slot.free { background: #1a4a2a; color: #34c759; border: 1px solid #34c759; }
+        .slot.free:hover { background: #2a5a3a; }
+        .slot.free.selected { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
+        .slot.free.selected-start { background: #ffffff; color: #000000; border: 2px solid #ffffff; }
+        .slot.free.selected-end { background: #ffffff; color: #000000; border: 2px solid #ffffff; }
+        .slot.free.in-range { background: #2a5a3a; color: #34c759; border: 1px solid #34c759; }
+        .slot.booked { background: #4a1a1a; color: #ff4444; border: 1px solid #ff4444; cursor: not-allowed; opacity: 0.8; text-decoration: line-through; }
+        .slot.stolen { background: #4a1a1a; color: #ff4444; border: 2px solid #ff4444; cursor: not-allowed; opacity: 0.9; text-decoration: line-through; animation: pulseRed 1s infinite; }
+        @keyframes pulseRed { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        .time-info { background: #1c1c1e; border-radius: 14px; padding: 14px 18px; margin: 12px 0; border: 1px solid #2c2c2e; text-align: center; }
+        .time-info .label { color: #8e8e93; font-size: 13px; }
+        .time-info .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+        .booking-form input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #2c2c2e; background: #1c1c1e; color: #fff; font-size: 16px; outline: none; margin-bottom: 10px; }
+        .booking-form input::placeholder { color: #6c6c70; }
+        .btn-book { width: 100%; padding: 18px; border: none; border-radius: 16px; background: #fff; color: #000; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: 0.15s; }
+        .btn-book:active { transform: scale(0.98); }
+        .btn-book.disabled { background: #2c2c2e; color: #6c6c70; cursor: not-allowed; }
+        .toast { background: #1c1c1e; padding: 14px 20px; border-radius: 14px; text-align: center; margin-top: 12px; border: 1px solid #2c2c2e; font-size: 14px; display: none; }
+        .toast.success { border-color: #34c759; color: #34c759; }
+        .toast.error { border-color: #ff4444; color: #ff4444; }
+
+        .booking-item { background: #1c1c1e; border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #2c2c2e; }
+        .booking-item .info { display: flex; flex-direction: column; gap: 4px; }
+        .booking-item .date-time { font-weight: 600; font-size: 16px; }
+        .booking-item .details { color: #8e8e93; font-size: 13px; }
+        .booking-item .status { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: #2c2c2e; display: inline-block; margin-top: 4px; color: #8e8e93; }
+        .booking-item .status.waiting { background: #2c2c2e; color: #ffaa00; border: 1px solid #ffaa00; }
+        .booking-item .status.confirmed { background: #2c2c2e; color: #34c759; border: 1px solid #34c759; }
+        .booking-item .status.rejected { background: #2c2c2e; color: #ff4444; border: 1px solid #ff4444; }
+        .booking-item .status.stolen { background: #2c2c2e; color: #ff4444; border: 2px solid #ff4444; animation: pulseRedText 1s infinite; }
+        @keyframes pulseRedText { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        .booking-item .status.active { background: #2c2c2e; color: #fff; }
+        .booking-item .status.cancelled { background: #2c2c2e; color: #6c6c70; }
+        .booking-item .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        .booking-item .actions button { padding: 6px 12px; border: 1px solid #2c2c2e; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s; background: transparent; color: #fff; }
+        .booking-item .actions button:active { transform: scale(0.95); background: #2c2c2e; }
+        .booking-item .actions .cancel { border-color: #ff4444; color: #ff4444; }
+        .booking-item .actions .cancel-prepay { border-color: #ff4444; color: #ff4444; background: rgba(255,68,68,0.15); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #6c6c70; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; filter: grayscale(1) contrast(200%) brightness(200%); }
+
+        .help-item { background: #1c1c1e; border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #2c2c2e; cursor: pointer; transition: 0.15s; }
+        .help-item:active { transform: scale(0.97); }
+        .help-item h4 { font-size: 16px; margin-bottom: 4px; }
+        .help-item p { color: #8e8e93; font-size: 14px; line-height: 1.5; }
+        .help-item a { color: #fff; text-decoration: none; border-bottom: 1px solid #2c2c2e; }
+
+        .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .admin-stat { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 16px; text-align: center; }
+        .admin-stat .num { font-size: 28px; font-weight: 700; }
+        .admin-stat .label { color: #8e8e93; font-size: 12px; margin-top: 4px; }
+        .admin-stat .num.green { color: #34c759; }
+        .admin-stat .num.red { color: #ff4444; }
+        .admin-stat .num.blue { color: #4a8aff; }
+        .admin-stat .num.orange { color: #ffaa00; }
+
+        .admin-booking-item { background: #1c1c1e; border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #2c2c2e; }
+        .admin-booking-item .info { display: flex; flex-direction: column; gap: 4px; }
+        .admin-booking-item .date-time { font-weight: 600; font-size: 16px; }
+        .admin-booking-item .details { color: #8e8e93; font-size: 13px; }
+        .admin-booking-item .status { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: #2c2c2e; display: inline-block; margin-top: 4px; color: #8e8e93; }
+        .admin-booking-item .status.waiting { background: #ffaa00; color: #000; }
+        .admin-booking-item .status.confirmed { background: #34c759; color: #000; }
+        .admin-booking-item .status.rejected { background: #ff4444; color: #fff; }
+        .admin-booking-item .status.active { background: #34c759; color: #000; }
+        .admin-booking-item .status.cancelled { background: #2c2c2e; color: #6c6c70; }
+        .admin-booking-item .status.stolen { background: #ff4444; color: #fff; border: 2px solid #ff4444; }
+        .admin-booking-item .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        .admin-booking-item .actions button { padding: 6px 12px; border: 1px solid #2c2c2e; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s; background: transparent; color: #fff; }
+        .admin-booking-item .actions button:active { transform: scale(0.95); background: #2c2c2e; }
+        .admin-booking-item .actions .admin-cancel { border-color: #ff4444; color: #ff4444; background: rgba(255,68,68,0.15); }
+        .admin-booking-item .actions .confirm-btn { border-color: #34c759; color: #34c759; background: rgba(52,199,89,0.15); }
+        .admin-booking-item .actions .reject-btn { border-color: #ff4444; color: #ff4444; background: rgba(255,68,68,0.15); }
+        .admin-booking-item .actions .check-btn { border-color: #4a8aff; color: #4a8aff; background: rgba(74,138,255,0.15); }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1c1c1e; border-top: 1px solid #2c2c2e; display: flex; justify-content: space-around; padding: 8px 0 12px; max-width: 400px; margin: 0 auto; border-radius: 20px 20px 0 0; z-index: 100; }
+        .bottom-nav.hidden { display: none; }
+        .nav-btn { background: none; border: none; color: #6c6c70; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px; cursor: pointer; font-family: inherit; transition: 0.15s; }
+        .nav-btn:active { transform: scale(0.92); }
+        .nav-btn .icon { font-size: 22px; line-height: 1; filter: grayscale(1) contrast(200%) brightness(200%); }
+        .nav-btn.active { color: #fff; }
+        .nav-btn.active .icon { filter: grayscale(0) contrast(200%) brightness(200%); }
+        .nav-btn.admin-only { display: none; }
+        .user-role-badge { font-size: 10px; background: #2c2c2e; padding: 2px 10px; border-radius: 12px; color: #8e8e93; margin-left: 6px; }
+
+        .tariff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .tariff-card { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 14px; padding: 14px 12px; text-align: center; cursor: pointer; transition: 0.15s; }
+        .tariff-card:active { transform: scale(0.96); }
+        .tariff-card.selected { border-color: #fff; background: #2c2c2e; }
+        .tariff-card .tname { font-weight: 700; font-size: 16px; }
+        .tariff-card .tprice { color: #8e8e93; font-size: 14px; }
+        .tariff-card .tdur { color: #6c6c70; font-size: 12px; }
+
+        .night-calendar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+        .night-day { padding: 16px 0; text-align: center; border-radius: 14px; font-weight: 600; font-size: 15px; border: 1px solid #2c2c2e; cursor: pointer; transition: 0.15s; }
+        .night-day:active { transform: scale(0.96); }
+        .night-day.free { background: #1a4a2a; color: #34c759; border-color: #34c759; }
+        .night-day.free:hover { background: #2a5a3a; }
+        .night-day.booked { background: #4a1a1a; color: #ff4444; border-color: #ff4444; cursor: not-allowed; opacity: 0.8; }
+        .night-day.selected { background: #ffffff; color: #000000; border-color: #ffffff; }
+        .night-day .day-week { font-size: 12px; opacity: 0.7; }
+        .night-day .day-number { font-size: 22px; font-weight: 700; }
+
+        .day-switch { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+        .day-switch button { padding: 6px 16px; border: 1px solid #2c2c2e; border-radius: 12px; background: transparent; color: #8e8e93; font-size: 13px; cursor: pointer; transition: 0.15s; }
+        .day-switch button:active { transform: scale(0.95); }
+        .day-switch button.active { border-color: #fff; color: #fff; background: #2c2c2e; }
+
+        .prepay-box { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 16px; padding: 20px; margin: 16px 0; text-align: center; }
+        .prepay-box .amount { font-size: 32px; font-weight: 700; color: #34c759; }
+        .prepay-box .warning { color: #ffaa00; font-size: 13px; margin-top: 8px; }
+        .prepay-box .file-input { margin: 12px 0; padding: 12px; border: 1px dashed #2c2c2e; border-radius: 12px; cursor: pointer; }
+        .prepay-box .file-input input { display: none; }
+        .prepay-box .file-input label { color: #8e8e93; cursor: pointer; display: block; }
+        .prepay-box .file-input .filename { color: #fff; margin-top: 4px; font-size: 13px; }
+        .prepay-box .prepay-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; background: #fff; color: #000; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 12px; transition: 0.15s; }
+        .prepay-box .prepay-btn:active { transform: scale(0.97); }
+        .prepay-box .prepay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .prepay-box .uploaded-check { color: #34c759; font-size: 14px; margin-top: 4px; }
+        .prepay-box .cancel-prepay-btn { width: 100%; padding: 12px; border: 1px solid #ff4444; border-radius: 14px; background: transparent; color: #ff4444; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: 0.15s; }
+        .prepay-box .cancel-prepay-btn:active { transform: scale(0.97); }
+
+        .role-switch { display: none; gap: 8px; justify-content: center; margin: 12px 0; padding: 8px; background: #1c1c1e; border-radius: 14px; border: 1px solid #2c2c2e; }
+        .role-switch.show { display: flex; }
+        .role-switch button { padding: 6px 16px; border: 1px solid #2c2c2e; border-radius: 10px; background: transparent; color: #8e8e93; font-size: 13px; cursor: pointer; transition: 0.15s; flex: 1; }
+        .role-switch button:active { transform: scale(0.95); }
+        .role-switch button.active { border-color: #fff; color: #fff; background: #2c2c2e; }
+
+        .check-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; padding: 20px; }
+        .check-modal.show { display: flex; }
+        .check-modal .box { background: #1c1c1e; border: 1px solid #2c2c2e; border-radius: 24px; padding: 28px 24px; max-width: 380px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto; }
+        .check-modal .box .close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #8e8e93; font-size: 28px; cursor: pointer; line-height: 1; }
+        .check-modal .box .close:active { transform: scale(0.9); }
+        .check-modal .box .c-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+        .check-modal .box .c-image { width: 100%; border-radius: 12px; margin-bottom: 12px; max-height: 300px; object-fit: contain; background: #000; }
+        .check-modal .box .c-info { color: #8e8e93; font-size: 14px; }
+        .check-modal .box .c-info strong { color: #fff; }
+
+        .section-title { font-size: 13px; color: #8e8e93; font-weight: 600; margin-bottom: 8px; letter-spacing: 0.5px; }
+
+        .waiting-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; padding: 20px; }
+        .waiting-page .icon-big { font-size: 64px; margin-bottom: 20px; filter: grayscale(1) contrast(200%) brightness(200%); }
+        .waiting-page h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .waiting-page .sub { color: #8e8e93; font-size: 15px; margin-bottom: 24px; }
+        .waiting-page .spinner { width: 40px; height: 40px; border: 3px solid #2c2c2e; border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .waiting-page .cancel-wait-btn { padding: 14px 32px; border: 1px solid #ff4444; border-radius: 14px; background: transparent; color: #ff4444; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        .waiting-page .cancel-wait-btn:active { transform: scale(0.95); background: rgba(255,68,68,0.1); }
+
+        @media (prefers-color-scheme: light) {
+            body { background: #f2f2f7; color: #000; }
+            .bottom-nav { background: #ffffff; border-top: 1px solid #e5e5ea; }
+            .nav-btn { color: #8e8e93; }
+            .nav-btn.active { color: #000; }
+            .info-card, .booking-item, .help-item, .price-card, #modal .box, #modalGear .box, .time-info, .admin-stat, .admin-booking-item, .role-switch, .prepay-box, .check-modal .box { background: #ffffff; border-color: #e5e5ea; }
+            .home-btn { background: #ffffff; border-color: #e5e5ea; color: #000; }
+            .slot.free { background: #d4edda; color: #155724; border: 1px solid #28a745; }
+            .slot.free:hover { background: #c3e6cb; }
+            .slot.free.selected { background: #000; color: #fff; border: 1px solid #000; }
+            .slot.free.selected-start { background: #000; color: #fff; border: 2px solid #000; }
+            .slot.free.selected-end { background: #000; color: #fff; border: 2px solid #000; }
+            .slot.free.in-range { background: #c3e6cb; color: #155724; border: 1px solid #28a745; }
+            .slot.booked { background: #f8d7da; color: #721c24; border: 1px solid #dc3545; }
+            .booking-form input { background: #f2f2f7; border-color: #e5e5ea; color: #000; }
+            .btn-book { background: #000; color: #fff; }
+            .btn-book.disabled { background: #e5e5ea; color: #8e8e93; }
+            .status-badge { background: #f2f2f7; color: #3a3a3c; border-color: #e5e5ea; }
+            .status-badge:hover { background: #e5e5ea; }
+            .header .logo { filter: grayscale(1) contrast(200%) brightness(200%); }
+            .back-btn { color: #000; }
+            .page-header h2 { color: #000; }
+            #modal { background: rgba(0,0,0,0.5); }
+            #modalGear { background: rgba(0,0,0,0.5); }
+            .tariff-card { background: #ffffff; border-color: #e5e5ea; }
+            .tariff-card.selected { border-color: #000; background: #e5e5ea; }
+            .booking-item .actions button { border-color: #e5e5ea; color: #000; }
+            .booking-item .actions button:active { background: #e5e5ea; }
+            .booking-item .actions .cancel { border-color: #dc3545; color: #dc3545; }
+            .booking-item .actions .cancel-prepay { border-color: #dc3545; color: #dc3545; background: rgba(220,53,69,0.1); }
+            .booking-item .status.waiting { background: #fff3cd; color: #856404; border-color: #ffc107; }
+            .booking-item .status.confirmed { background: #d4edda; color: #155724; border-color: #28a745; }
+            .booking-item .status.rejected { background: #f8d7da; color: #721c24; border-color: #dc3545; }
+            .booking-item .status.stolen { background: #f8d7da; color: #721c24; border-color: #dc3545; }
+            .help-item a { color: #000; border-bottom: 1px solid #e5e5ea; }
+            .day-switch button { border-color: #e5e5ea; color: #8e8e93; }
+            .day-switch button.active { border-color: #000; color: #000; background: #e5e5ea; }
+            .night-day.free { background: #d4edda; color: #155724; border-color: #28a745; }
+            .night-day.free:hover { background: #c3e6cb; }
+            .night-day.booked { background: #f8d7da; color: #721c24; border-color: #dc3545; }
+            .night-day.selected { background: #000; color: #fff; border-color: #000; }
+            .role-switch button { border-color: #e5e5ea; color: #8e8e93; }
+            .role-switch button.active { border-color: #000; color: #000; background: #e5e5ea; }
+            .admin-stat .num.green { color: #28a745; }
+            .admin-stat .num.red { color: #dc3545; }
+            .admin-stat .num.blue { color: #007bff; }
+            .admin-stat .num.orange { color: #ffc107; }
+            .admin-booking-item .actions .admin-cancel { border-color: #dc3545; color: #dc3545; background: rgba(220,53,69,0.1); }
+            .admin-booking-item .actions .confirm-btn { border-color: #28a745; color: #28a745; background: rgba(40,167,69,0.1); }
+            .admin-booking-item .actions .reject-btn { border-color: #dc3545; color: #dc3545; background: rgba(220,53,69,0.1); }
+            .admin-booking-item .actions .check-btn { border-color: #007bff; color: #007bff; background: rgba(0,123,255,0.1); }
+            .user-role-badge { background: #e5e5ea; color: #6c6c70; }
+            .admin-booking-item .status.waiting { background: #ffc107; color: #000; }
+            .admin-booking-item .status.confirmed { background: #28a745; color: #fff; }
+            .admin-booking-item .status.rejected { background: #dc3545; color: #fff; }
+            .admin-booking-item .status.active { background: #28a745; color: #fff; }
+            .admin-booking-item .status.stolen { background: #dc3545; color: #fff; }
+            .prepay-box .amount { color: #28a745; }
+            .prepay-box .warning { color: #ffc107; }
+            .prepay-box .file-input { border-color: #e5e5ea; }
+            .prepay-box .uploaded-check { color: #28a745; }
+            .prepay-box .prepay-btn { background: #000; color: #fff; }
+            .prepay-box .cancel-prepay-btn { border-color: #dc3545; color: #dc3545; }
+            .check-modal { background: rgba(0,0,0,0.5); }
+            .check-modal .box { background: #fff; border-color: #e5e5ea; }
+            .check-modal .box .c-info { color: #6c6c70; }
+            .check-modal .box .c-info strong { color: #000; }
+            .waiting-page .spinner { border-color: #e5e5ea; border-top-color: #000; }
+            .waiting-page .cancel-wait-btn { border-color: #dc3545; color: #dc3545; }
+            .waiting-page .cancel-wait-btn:active { background: rgba(220,53,69,0.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <!-- ===== ГЛАВНАЯ ===== -->
+        <div class="page active" id="page-home">
+            <div class="header">
+                <img src="logo.png" alt="Лого" class="logo" onerror="this.style.display='none'">
+                <span class="status-badge" onclick="jellyButton(this)">
+                    <span class="dot"></span> открыто
+                    <span class="user-role-badge" id="roleBadgeUser">👤 клиент</span>
+                </span>
+            </div>
+            <div class="subhead">Профессиональная студия звукозаписи</div>
+
+            <div class="role-switch" id="roleSwitch">
+                <button class="active" onclick="jellyButton(this); setRole('client')">👤 Клиент</button>
+                <button onclick="jellyButton(this); setRole('studio')">🎵 Участник</button>
+                <button onclick="jellyButton(this); setRole('admin')">👑 Админ</button>
+            </div>
+
+            <div class="home-buttons">
+                <button class="home-btn" onclick="jellyButton(this); openPrice()">
+                    <span class="icon">₽</span>
+                    Прайс-лист
+                </button>
+                <button class="home-btn" onclick="jellyButton(this); openGear()">
+                    <span class="icon">⚙</span>
+                    Наше железо
+                </button>
+            </div>
+
+            <div class="info-card" onclick="jellyButton(this)">
+                <h3><span class="emoji-bw">🕐</span> Часы работы</h3>
+                <p>Круглосуточно<br>Без выходных</p>
+            </div>
+
+            <div class="info-card" onclick="jellyButton(this); window.open('https://yandex.ru/maps/41/yoshkar-ola/house/pervomayskaya_ulitsa_115zh/YE4Yfg9kTkIAQFtsfXpyc3prbQ==/?ll=47.884215%2C56.632734&z=15.6', '_blank')">
+                <h3><span class="emoji-bw">📍</span> Адрес</h3>
+                <p>ул. Первомайская 115ж<br>г. Йошкар-Ола</p>
+            </div>
+
+            <div class="info-card" onclick="jellyButton(this)">
+                <h3><span class="emoji-bw">🎙</span> О студии</h3>
+                <p>Современное оборудование, звукоизоляция, опытные звукорежиссеры.</p>
+            </div>
+        </div>
+
+        <!-- ===== ПРАЙС-ЛИСТ ===== -->
+        <div class="page" id="page-price">
+            <div class="page-header">
+                <button class="back-btn" onclick="jellyButton(this); closePrice()">‹</button>
+                <h2>Прайс-лист</h2>
+            </div>
+            <div style="margin-bottom:20px;">
+                <div class="section-title">ЗАПИСЬ</div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Start','1 час','690 ₽','','Базовый тариф. Цена рассчитывается по фактическому времени.','book')">
+                    <div class="title">Start</div>
+                    <div class="sub">1 час — 690 ₽</div>
+                    <div class="price-row"><span class="price" id="priceStart">от 690 ₽</span></div>
+                </div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Chill','3 часа','1 690 ₽','2 070 ₽','Оптимальный тариф для спокойной работы. Экономия 17%.','book')">
+                    <div class="discount">-17%</div>
+                    <div class="title">Chill</div>
+                    <div class="sub">3 часа</div>
+                    <div class="price-row"><span class="price" id="priceChill">1 690 ₽</span><span class="old-price">2 070 ₽</span></div>
+                </div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Work','5 часов','2 690 ₽','3 450 ₽','Рабочий тариф для продуктивной сессии. Экономия 21%.','book')">
+                    <div class="discount">-21%</div>
+                    <div class="title">Work</div>
+                    <div class="sub">5 часов</div>
+                    <div class="price-row"><span class="price" id="priceWork">2 690 ₽</span><span class="old-price">3 450 ₽</span></div>
+                </div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Prime','8 часов','3 990 ₽','5 520 ₽','Максимальный тариф для профессионалов. Экономия 27%.','book')">
+                    <div class="discount">-27%</div>
+                    <div class="title">Prime</div>
+                    <div class="sub">8 часов</div>
+                    <div class="price-row"><span class="price" id="pricePrime">3 990 ₽</span><span class="old-price">5 520 ₽</span></div>
+                </div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Night','12 часов (22:00-12:00)','2 490 ₽','','Ночной пакет с 22:00 до 12:00.','book')">
+                    <div class="discount">-30%</div>
+                    <div class="title">Night</div>
+                    <div class="sub">12 часов (22:00-12:00)</div>
+                    <div class="price-row"><span class="price" id="priceNight">2 490 ₽</span><span class="old-price">3 540 ₽</span></div>
+                </div>
+            </div>
+            <div style="margin-bottom:20px;">
+                <div class="section-title">СВЕДЕНИЕ</div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Сведение трека','1 трек','1 490 ₽','','Профессиональное сведение вашего трека. Мастеринг в подарок!','buy')">
+                    <div class="title">Сведение трека</div>
+                    <div class="sub">1 трек</div>
+                    <div class="price-row"><span class="price" id="priceMix">1 490 ₽</span><span class="badge"><span class="emoji-bw">🎁</span> Мастеринг в подарок</span></div>
+                </div>
+            </div>
+            <div style="margin-bottom:20px;">
+                <div class="section-title">КЛИП</div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Клип под ключ','Полный пакет','3 990 ₽','','Съёмка + монтаж + цветокор. Бесплатный тизер в подарок!','buy')">
+                    <div class="title">Клип под ключ</div>
+                    <div class="sub">Съёмка + монтаж + цветокор</div>
+                    <div class="price-row"><span class="price" id="priceClip">3 990 ₽</span><span class="badge"><span class="emoji-bw">🎬</span> от 3 дней</span></div>
+                </div>
+            </div>
+            <div style="margin-bottom:20px;">
+                <div class="section-title">ТРЕК ПОД КЛЮЧ</div>
+                <div class="price-card" onclick="jellyButton(this); openModal('Трек под ключ','Полный пакет','2 990 ₽','','Бит + запись + сведение + мастеринг. Правки бесплатно.','buy')">
+                    <div class="title">Трек под ключ</div>
+                    <div class="sub">Бит + запись + сведение + мастеринг</div>
+                    <div class="price-row"><span class="price" id="priceFull">2 990 ₽</span><span class="badge"><span class="emoji-bw">🎵</span> от 5 дней</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== БРОНИРОВАНИЕ ===== -->
+        <div class="page" id="page-book">
+            <div class="page-header">
+                <button class="back-btn" onclick="jellyButton(this); goHome()">‹</button>
+                <h2>Забронировать</h2>
+            </div>
+            <div style="margin-bottom:16px;">
+                <div class="section-title">ВЫБЕРИТЕ ТАРИФ</div>
+                <div class="tariff-grid" id="tariffGrid">
+                    <div class="tariff-card" data-title="Start" data-dur="1 час" data-price="690 ₽" data-type="start" onclick="jellyButton(this); selectTariff(this, 'Start', 'от 690 ₽/час', 'от 690 ₽', 'start')">
+                        <div class="tname">Start</div>
+                        <div class="tdur">от 690 ₽/час</div>
+                        <div class="tprice" id="tariffPriceStart">от 690 ₽</div>
+                    </div>
+                    <div class="tariff-card" data-title="Chill" data-dur="3 часа" data-price="1 690 ₽" data-type="chill" onclick="jellyButton(this); selectTariff(this, 'Chill', '3 часа', '1 690 ₽', 'chill')">
+                        <div class="tname">Chill</div>
+                        <div class="tdur">3 часа</div>
+                        <div class="tprice" id="tariffPriceChill">1 690 ₽</div>
+                    </div>
+                    <div class="tariff-card" data-title="Work" data-dur="5 часов" data-price="2 690 ₽" data-type="work" onclick="jellyButton(this); selectTariff(this, 'Work', '5 часов', '2 690 ₽', 'work')">
+                        <div class="tname">Work</div>
+                        <div class="tdur">5 часов</div>
+                        <div class="tprice" id="tariffPriceWork">2 690 ₽</div>
+                    </div>
+                    <div class="tariff-card" data-title="Prime" data-dur="8 часов" data-price="3 990 ₽" data-type="prime" onclick="jellyButton(this); selectTariff(this, 'Prime', '8 часов', '3 990 ₽', 'prime')">
+                        <div class="tname">Prime</div>
+                        <div class="tdur">8 часов</div>
+                        <div class="tprice" id="tariffPricePrime">3 990 ₽</div>
+                    </div>
+                    <div class="tariff-card" data-title="Night" data-dur="12 часов (22:00-12:00)" data-price="2 490 ₽" data-type="night" onclick="jellyButton(this); selectTariff(this, 'Night', '12 часов (22:00-12:00)', '2 490 ₽', 'night')">
+                        <div class="tname">Night</div>
+                        <div class="tdur">🌙 22:00-12:00</div>
+                        <div class="tprice" id="tariffPriceNight">2 490 ₽</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="serviceInfo" style="background:#1c1c1e; border-radius:14px; padding:14px 18px; margin-bottom:16px; border:1px solid #2c2c2e;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-weight:700; font-size:18px;" id="selectedName">Не выбран</div>
+                        <div style="color:#8e8e93; font-size:13px;" id="selectedSub"></div>
+                    </div>
+                    <div style="font-weight:700; font-size:20px;" id="selectedPrice"></div>
+                </div>
+            </div>
+
+            <div id="nightContent" style="display:none;">
+                <div class="subhead">Выберите ночь</div>
+                <div class="night-calendar" id="nightCalendar"></div>
+                <div style="color:#8e8e93; font-size:13px; text-align:center; margin-top:8px;">🟢 свободно | 🔴 занято</div>
+            </div>
+
+            <div id="regularContent">
+                <div class="subhead">Выберите дату</div>
+                <div class="day-switch" id="daySwitch" style="display:none;">
+                    <button class="active" data-day="start" onclick="jellyButton(this); switchDay('start')">Начало</button>
+                    <button data-day="end" onclick="jellyButton(this); switchDay('end')">Конец</button>
+                </div>
+                <div style="display:flex; gap:8px; overflow-x:auto; padding:4px 0 16px;" id="dateCarousel"></div>
+                <div id="selectedDateDisplay" style="font-weight:600; font-size:16px; margin-bottom:4px;">Сегодня</div>
+                <div class="time-info">
+                    <div class="label"><span class="emoji-bw">⏰</span> Время</div>
+                    <div class="value" id="timeRangeDisplay">Не выбрано</div>
+                </div>
+                <div class="slots-grid" id="slotsGrid"></div>
+            </div>
+
+            <div id="prepaySection" style="display:none;">
+                <div class="prepay-box">
+                    <div style="font-size:14px; color:#8e8e93; margin-bottom:4px;">💰 Предоплата 50%</div>
+                    <div class="amount" id="prepayAmount">0 ₽</div>
+                    <div class="warning">⚠️ При отмене меньше чем за 3 часа — предоплата не возвращается</div>
+                    <div class="file-input" onclick="document.getElementById('checkFileInput').click()">
+                        <label>📎 Прикрепите чек</label>
+                        <input type="file" id="checkFileInput" accept="image/*" onchange="handleCheckFile(event)">
+                        <div class="filename" id="checkFileName">Файл не выбран</div>
+                    </div>
+                    <div class="uploaded-check" id="checkUploaded" style="display:none;">✅ Чек загружен</div>
+                    <button class="prepay-btn" id="prepayBtn" onclick="jellyButton(this); submitPrepay()">Отправить на подтверждение</button>
+                    <button class="cancel-prepay-btn" onclick="jellyButton(this); cancelPrepay()">✕ Отменить предоплату</button>
+                </div>
+            </div>
+
+            <div class="booking-form" id="bookingForm" style="display:none;">
+                <input type="text" id="clientName" placeholder="Ваше имя">
+                <input type="tel" id="clientPhone" placeholder="Телефон для связи">
+            </div>
+            <button class="btn-book disabled" id="bookBtn">Выберите тариф и время</button>
+            <div id="toast" class="toast"></div>
+        </div>
+
+        <!-- ===== СТРАНИЦА ОЖИДАНИЯ ===== -->
+        <div class="page" id="page-waiting">
+            <div class="waiting-page">
+                <div class="icon-big">⏳</div>
+                <h2>Ожидайте подтверждения</h2>
+                <div class="sub">Ваша предоплата отправлена на проверку.<br>Администратор свяжется с вами в ближайшее время.</div>
+                <div class="spinner"></div>
+                <button class="cancel-wait-btn" onclick="jellyButton(this); cancelWaitingBooking()">✕ Отменить бронь</button>
+            </div>
+        </div>
+
+        <!-- ===== МОИ БРОНИ ===== -->
+        <div class="page" id="page-bookings">
+            <div class="page-header">
+                <button class="back-btn" onclick="jellyButton(this); goHome()">‹</button>
+                <h2>Мои брони</h2>
+            </div>
+            <div id="bookingsList"><div class="empty-state"><div class="icon">📭</div><p>У вас пока нет броней</p></div></div>
+        </div>
+
+        <!-- ===== АДМИН-ПАНЕЛЬ ===== -->
+        <div class="page" id="page-admin">
+            <div class="page-header">
+                <button class="back-btn" onclick="jellyButton(this); goHome()">‹</button>
+                <h2>👑 Админ-панель</h2>
+            </div>
+            <div class="admin-stats" id="adminStats">
+                <div class="admin-stat"><div class="num green" id="statActive">0</div><div class="label">Активных</div></div>
+                <div class="admin-stat"><div class="num orange" id="statWaiting">0</div><div class="label">Ожидают</div></div>
+                <div class="admin-stat"><div class="num red" id="statCancelled">0</div><div class="label">Отменённых</div></div>
+                <div class="admin-stat"><div class="num blue" id="statTotal">0</div><div class="label">Всего</div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <div class="section-title">ВСЕ БРОНИ</div>
+                <div id="adminBookingsList"><div class="empty-state"><div class="icon">📭</div><p>Нет броней</p></div></div>
+            </div>
+        </div>
+
+        <!-- ===== ПОМОЩЬ ===== -->
+        <div class="page" id="page-help">
+            <div class="page-header">
+                <button class="back-btn" onclick="jellyButton(this); goHome()">‹</button>
+                <h2>Помощь</h2>
+            </div>
+            <div class="help-item" onclick="jellyButton(this)">
+                <h4><span class="emoji-bw">❓</span> Как забронировать?</h4>
+                <p>Выберите тариф → дату → время → введите имя → нажмите "Забронировать".</p>
+            </div>
+            <div class="help-item" onclick="jellyButton(this)">
+                <h4><span class="emoji-bw">⏰</span> Продление</h4>
+                <p>В разделе "Мои брони" можно продлить бронь на 30 мин, 1 час или 2 часа.</p>
+            </div>
+            <div class="help-item" onclick="jellyButton(this)">
+                <h4><span class="emoji-bw">📞</span> Контакты</h4>
+                <p>Поддержка: <a href="https://t.me/PAKAEM_BETM0" target="_blank">@PAKAEM_BETM0</a></p>
+                <p>Наш канал: <a href="https://t.me/euphoria_session" target="_blank">@euphoria_session</a></p>
+            </div>
+            <div class="help-item" onclick="jellyButton(this)">
+                <h4><span class="emoji-bw">🕐</span> Часы работы</h4>
+                <p>Круглосуточно</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКИ ===== -->
+    <div id="modal">
+        <div class="box">
+            <button class="close" onclick="jellyButton(this); closeModal()">✕</button>
+            <div class="t" id="tTitle">Название</div>
+            <div class="s" id="tSub"></div>
+            <div class="p" id="tPrice">0 ₽ <span class="o" id="tOld"></span></div>
+            <div class="d" id="tDesc">Описание</div>
+            <button class="btn" id="modalBtn" onclick="jellyButton(this); handleModalAction()">Забронировать</button>
+        </div>
+    </div>
+
+    <div id="modalGear">
+        <div class="box">
+            <button class="close" onclick="jellyButton(this); closeGear()">✕</button>
+            <div class="mtitle"><span class="emoji-bw">⚙</span> Наше оборудование</div>
+            <div class="item"><div class="name">Микрофон Neumann U87</div><div class="desc">Легендарный конденсаторный микрофон</div></div>
+            <div class="item"><div class="name">Аудиоинтерфейс Apollo Twin</div><div class="desc">Профессиональный звуковой интерфейс</div></div>
+            <div class="item"><div class="name">Мониторы Yamaha HS8</div><div class="desc">Студийные мониторы с плоской АЧХ</div></div>
+            <div class="item"><div class="name">Наушники Audio-Technica</div><div class="desc">Закрытые студийные наушники</div></div>
+        </div>
+    </div>
+
+    <div class="check-modal" id="checkModal">
+        <div class="box">
+            <button class="close" onclick="jellyButton(this); closeCheckModal()">✕</button>
+            <div class="c-title" id="checkModalTitle">Чек</div>
+            <img class="c-image" id="checkModalImage" src="" alt="Чек">
+            <div class="c-info" id="checkModalInfo"></div>
+        </div>
+    </div>
+
+    <!-- ===== НИЖНЕЕ МЕНЮ ===== -->
+    <div class="bottom-nav" id="bottomNav">
+        <button class="nav-btn active" data-page="page-home" onclick="jellyButton(this); navigateTo('page-home')">
+            <span class="icon">⌂</span>Главная
+        </button>
+        <button class="nav-btn" data-page="page-book" onclick="jellyButton(this); navigateTo('page-book')">
+            <span class="icon">◷</span>Забронировать
+        </button>
+        <button class="nav-btn" data-page="page-bookings" onclick="jellyButton(this); navigateTo('page-bookings')">
+            <span class="icon">☰</span>Мои брони
+        </button>
+        <button class="nav-btn admin-only" data-page="page-admin" id="adminNavBtn" onclick="jellyButton(this); navigateTo('page-admin')">
+            <span class="icon">👑</span>Админ
+        </button>
+        <button class="nav-btn" data-page="page-help" onclick="jellyButton(this); navigateTo('page-help')">
+            <span class="icon">?</span>Помощь
+        </button>
+    </div>
+
+    <script>
+        // ============================================
+        // API URL (автоматически определяет хост)
+        // ============================================
+        const API_URL = window.location.origin;
+
+        // ============================================
+        // ЭФФЕКТ ЖЕЛЕ
+        // ============================================
+        function jellyButton(el) {
+            if (!el) return;
+            el.classList.remove('jelly');
+            void el.offsetWidth;
+            el.classList.add('jelly');
+            setTimeout(function() { el.classList.remove('jelly'); }, 600);
+        }
+
+        // ============================================
+        // НАВИГАЦИЯ
+        // ============================================
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+            var activeBtn = document.querySelector('.nav-btn[data-page="' + pageId + '"]');
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        function goHome() { navigateTo('page-home'); }
+        function openPrice() { navigateTo('page-price'); }
+        function closePrice() { navigateTo('page-home'); }
+
+        // ============================================
+        // РОЛИ
+        // ============================================
+        var STUDIO_IDS = [
+            '1442416548', '8433779133', '7134626698', '6328109633',
+            '6942155383', '6296483763', '1188400332', '6416588521',
+            '1141329171', '977716484', '1155486938', '5015081499'
+        ];
+        var ADMIN_IDS = ['1442416548', '1188400332', '977716484'];
+        var currentUserId = '1442416548';
+        var currentRole = 'client';
+
+        function getUserRole(userId) {
+            if (ADMIN_IDS.indexOf(userId) !== -1) return 'admin';
+            if (STUDIO_IDS.indexOf(userId) !== -1) return 'studio';
+            return 'client';
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            var badge = document.getElementById('roleBadgeUser');
+            if (role === 'admin') badge.textContent = '👑 админ';
+            else if (role === 'studio') badge.textContent = '🎵 участник';
+            else badge.textContent = '👤 клиент';
+
+            var roleSwitch = document.getElementById('roleSwitch');
+            if (role === 'admin') {
+                roleSwitch.classList.add('show');
+                document.querySelectorAll('.role-switch button').forEach(function(b) {
+                    var label = b.textContent.trim();
+                    var isActive = (role === 'client' && label.includes('Клиент')) ||
+                        (role === 'studio' && label.includes('Участник')) ||
+                        (role === 'admin' && label.includes('Админ'));
+                    b.classList.toggle('active', isActive);
+                });
+            } else {
+                roleSwitch.classList.remove('show');
+            }
+
+            var adminBtn = document.getElementById('adminNavBtn');
+            adminBtn.style.display = (role === 'admin') ? 'flex' : 'none';
+
+            if (role !== 'admin') {
+                var adminPage = document.getElementById('page-admin');
+                if (adminPage.classList.contains('active')) goHome();
+            }
+
+            // Видимость тарифов
+            var tariffCards = document.querySelectorAll('.tariff-card');
+            tariffCards.forEach(function(card) {
+                var type = card.dataset.type;
+                if (role === 'studio') {
+                    if (type === 'start' || type === 'night') card.style.display = 'block';
+                    else card.style.display = 'none';
+                } else {
+                    card.style.display = 'block';
+                }
+            });
+
+            // Цены для участников и админов — 0 ₽
+            var isFree = (role === 'studio' || role === 'admin');
+            var priceIds = ['priceStart', 'priceChill', 'priceWork', 'pricePrime', 'priceNight', 'priceMix', 'priceClip', 'priceFull'];
+            var tariffPriceIds = ['tariffPriceStart', 'tariffPriceChill', 'tariffPriceWork', 'tariffPricePrime', 'tariffPriceNight'];
+            var priceMap = {
+                'priceStart': '690 ₽',
+                'priceChill': '1 690 ₽',
+                'priceWork': '2 690 ₽',
+                'pricePrime': '3 990 ₽',
+                'priceNight': '2 490 ₽',
+                'priceMix': '1 490 ₽',
+                'priceClip': '3 990 ₽',
+                'priceFull': '2 990 ₽'
+            };
+            var tariffPriceMap = {
+                'tariffPriceStart': '690 ₽',
+                'tariffPriceChill': '1 690 ₽',
+                'tariffPriceWork': '2 690 ₽',
+                'tariffPricePrime': '3 990 ₽',
+                'tariffPriceNight': '2 490 ₽'
+            };
+            for (var key in priceMap) {
+                var el = document.getElementById(key);
+                if (el) el.textContent = isFree ? '0 ₽' : priceMap[key];
+            }
+            for (var key in tariffPriceMap) {
+                var el = document.getElementById(key);
+                if (el) el.textContent = isFree ? '0 ₽' : tariffPriceMap[key];
+            }
+
+            // Скрываем тарифы в прайсе для участников
+            var priceCards = document.querySelectorAll('.price-card');
+            priceCards.forEach(function(card) {
+                var title = card.querySelector('.title');
+                if (!title) return;
+                var t = title.textContent.trim();
+                if (role === 'studio') {
+                    if (t === 'Start' || t === 'Night') card.style.display = 'block';
+                    else card.style.display = 'none';
+                } else {
+                    card.style.display = 'block';
+                }
+            });
+
+            var prepaySection = document.getElementById('prepaySection');
+            prepaySection.style.display = (role === 'client') ? 'block' : 'none';
+
+            loadBookings();
+        }
+
+        // ============================================
+        // ЗАГРУЗКА БРОНЕЙ С СЕРВЕРА
+        // ============================================
+        var myBookings = [];
+        var bookedSlots = {};
+        var waitingBookingId = null;
+
+        async function loadBookings() {
+            try {
+                const response = await fetch(API_URL + '/api/bookings');
+                const data = await response.json();
+                myBookings = data;
+                renderBookings();
+                renderAdminPanel();
+                // Обновляем слоты
+                buildBookedSlots();
+                renderSlots();
+                updateBookBtn();
+            } catch (error) {
+                console.error('Ошибка загрузки броней:', error);
+            }
+        }
+
+        function buildBookedSlots() {
+            bookedSlots = {};
+            myBookings.forEach(function(b) {
+                if (b.status === 'cancelled' || b.status === 'rejected' || b.status === 'stolen') return;
+                var dates = b.date.split(' — ');
+                var times = b.time.split(' — ');
+                dates.forEach(function(dateStr, idx) {
+                    if (!bookedSlots[dateStr]) bookedSlots[dateStr] = {};
+                    var startTime = idx === 0 ? times[0] : '00:00';
+                    var endTime = idx === 0 ? (dates.length === 1 ? times[1] : '23:30') : times[1];
+                    var startIdx = getHourIndex(startTime);
+                    var endIdx = getHourIndex(endTime);
+                    if (dates.length === 1) {
+                        startIdx = getHourIndex(times[0]);
+                        endIdx = getHourIndex(times[1]);
+                    }
+                    for (var i = startIdx; i < endIdx; i++) {
+                        bookedSlots[dateStr][HOURS[i]] = 'booked';
+                    }
+                });
+            });
+        }
+
+        // ============================================
+        // ОСТАЛЬНЫЕ ФУНКЦИИ (выбор тарифа, бронирование и т.д.)
+        // ============================================
+        var selectedTariff = null;
+        var selectedTariffType = null;
+        var selectedStart = null;
+        var selectedEnd = null;
+        var selectedStartDate = null;
+        var selectedEndDate = null;
+        var selectedNightDate = null;
+        var selectedDate = new Date();
+        var currentDateStr = formatDate(selectedDate);
+        var startDayDate = null;
+        var endDayDate = null;
+        var currentDayMode = 'start';
+
+        function getHours() {
+            var h = [];
+            for (var i = 0; i < 24; i++) {
+                h.push(String(i).padStart(2, '0') + ':00');
+                h.push(String(i).padStart(2, '0') + ':30');
+            }
+            return h;
+        }
+        var HOURS = getHours();
+
+        function formatDate(date) { var y = date.getFullYear(); var m = String(date.getMonth() + 1).padStart(2, '0'); var d = String(date.getDate()).padStart(2, '0'); return y + '-' + m + '-' + d; }
+        function formatDisplayDate(date) { var days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']; var months = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']; return days[date.getDay()] + ', ' + date.getDate() + ' ' + months[date.getMonth()]; }
+        function getDayName(date) { var days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']; return days[date.getDay()]; }
+        function getDateRange() { var dates = []; var today = new Date(); for (var i = 0; i < 8; i++) { var d = new Date(today); d.setDate(today.getDate() + i); dates.push(d); } return dates; }
+        function getHourIndex(hour) { return HOURS.indexOf(hour); }
+
+        function getNightEndHour() {
+            return (currentRole === 'studio' || currentRole === 'admin') ? 12 : 10;
+        }
+
+        function isNightBooked(dateStr) {
+            if (!bookedSlots[dateStr]) return false;
+            for (var i = 22 * 2; i < 24 * 2; i++) {
+                if (bookedSlots[dateStr][HOURS[i]] === 'booked') return true;
+            }
+            return false;
+        }
+
+        function selectTariff(el, title, dur, price, type) {
+            if (currentRole === 'studio' && type !== 'start' && type !== 'night') {
+                showToast('❌ Участникам доступны только Start и Night', 'error');
+                return;
+            }
+            document.querySelectorAll('.tariff-card').forEach(function(c) { c.classList.remove('selected'); });
+            el.classList.add('selected');
+            selectedTariff = { title: title, dur: dur, price: price };
+            selectedTariffType = type;
+            document.getElementById('selectedName').textContent = title;
+            document.getElementById('selectedSub').textContent = dur;
+            document.getElementById('selectedPrice').textContent = price;
+
+            var nightContent = document.getElementById('nightContent');
+            var regularContent = document.getElementById('regularContent');
+            if (type === 'night') {
+                nightContent.style.display = 'block';
+                regularContent.style.display = 'none';
+                renderNightCalendar();
+                updateBookBtn();
+                return;
+            } else {
+                nightContent.style.display = 'none';
+                regularContent.style.display = 'block';
+            }
+            var daySwitch = document.getElementById('daySwitch');
+            if (type === 'start') {
+                daySwitch.style.display = 'flex';
+                startDayDate = null;
+                endDayDate = null;
+                currentDayMode = 'start';
+                switchDay('start');
+            } else {
+                daySwitch.style.display = 'none';
+                startDayDate = null;
+                endDayDate = null;
+            }
+            selectedStart = null;
+            selectedEnd = null;
+            selectedStartDate = null;
+            selectedEndDate = null;
+            selectedNightDate = null;
+            renderDates();
+            renderSlots();
+            updateBookBtn();
+        }
+
+        function switchDay(mode) {
+            currentDayMode = mode;
+            document.querySelectorAll('.day-switch button').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.day === mode);
+            });
+            renderSlots();
+        }
+
+        // ============================================
+        // РЕНДЕР ДАТ И СЛОТОВ
+        // ============================================
+        function renderDates() {
+            var dates = getDateRange();
+            var todayStr = formatDate(new Date());
+            var carousel = document.getElementById('dateCarousel');
+            carousel.innerHTML = '';
+            dates.forEach(function(date) {
+                var dateStr = formatDate(date);
+                var isToday = dateStr === todayStr;
+                var isActive = dateStr === currentDateStr;
+                var card = document.createElement('div');
+                card.style.cssText = 'flex:0 0 60px; padding:10px 0; background:' + (isActive ? '#fff' : '#1c1c1e') + '; color:' + (isActive ? '#000' : '#fff') + '; border-radius:16px; text-align:center; border:1px solid ' + (isActive ? '#fff' : '#2c2c2e') + '; cursor:pointer;';
+                if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    card.style.background = isActive ? '#000' : '#f2f2f7';
+                    card.style.color = isActive ? '#fff' : '#000';
+                    card.style.borderColor = isActive ? '#000' : '#e5e5ea';
+                }
+                card.innerHTML = '<div style="font-size:11px; text-transform:uppercase; color:' + (isActive ? '#8e8e93' : '#6c6c70') + '">' + (isToday ? 'Сегодня' : getDayName(date)) + '</div><div style="font-size:20px; font-weight:700; margin-top:2px;">' + date.getDate() + '</div>';
+                card.dataset.date = dateStr;
+                card.addEventListener('click', function() {
+                    var newDateStr = this.dataset.date;
+                    if (newDateStr === currentDateStr) return;
+                    var parts = newDateStr.split('-').map(Number);
+                    selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                    currentDateStr = newDateStr;
+                    if (selectedTariffType === 'start') {
+                        if (currentDayMode === 'start') { startDayDate = newDateStr; }
+                        else { endDayDate = newDateStr; }
+                    }
+                    selectedStart = null;
+                    selectedEnd = null;
+                    selectedStartDate = null;
+                    selectedEndDate = null;
+                    renderDates();
+                    renderSlots();
+                    updateBookBtn();
+                    document.getElementById('bookingForm').style.display = 'none';
+                });
+                carousel.appendChild(card);
+            });
+        }
+
+        function renderSlots() {
+            var dateStr = currentDateStr;
+            var grid = document.getElementById('slotsGrid');
+            grid.innerHTML = '';
+            if (selectedTariffType === 'start') {
+                if (currentDayMode === 'start' && startDayDate) { dateStr = startDayDate; }
+                else if (currentDayMode === 'end' && endDayDate) { dateStr = endDayDate; }
+                else {
+                    if (currentDayMode === 'start') { startDayDate = currentDateStr; dateStr = currentDateStr; }
+                    else { endDayDate = currentDateStr; dateStr = currentDateStr; }
+                }
+                var parts = dateStr.split('-').map(Number);
+                var displayDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                document.getElementById('selectedDateDisplay').textContent = formatDisplayDate(displayDate) + (currentDayMode === 'start' ? ' (начало)' : ' (конец)');
+            } else {
+                document.getElementById('selectedDateDisplay').textContent = formatDisplayDate(selectedDate);
+            }
+            selectedStart = null;
+            selectedEnd = null;
+            document.getElementById('timeRangeDisplay').textContent = 'Не выбрано';
+            document.getElementById('bookingForm').style.display = 'none';
+            var isStartTariff = (selectedTariffType === 'start');
+            var isChillWorkPrime = (selectedTariffType === 'chill' || selectedTariffType === 'work' || selectedTariffType === 'prime');
+            var isNightTariff = (selectedTariffType === 'night');
+
+            HOURS.forEach(function(hour) {
+                var slot = document.createElement('div');
+                var isBooked = (bookedSlots[dateStr] && bookedSlots[dateStr][hour] === 'booked');
+                slot.className = 'slot';
+                if (isBooked) {
+                    slot.classList.add('booked');
+                    slot.textContent = hour;
+                } else {
+                    slot.classList.add('free');
+                    slot.textContent = hour;
+                    slot.dataset.hour = hour;
+                    slot.dataset.date = dateStr;
+                    slot.addEventListener('click', function() {
+                        var hourVal = this.dataset.hour;
+                        var dateVal = this.dataset.date;
+                        if (isStartTariff) {
+                            if (selectedStart === hourVal && selectedStartDate === dateVal) {
+                                selectedStart = null; selectedEnd = null; selectedStartDate = null; selectedEndDate = null;
+                                updateSlotsDisplay(); updateBookBtn();
+                                return;
+                            }
+                            if (selectedStart === null) {
+                                selectedStart = hourVal;
+                                selectedStartDate = dateVal;
+                                selectedEnd = null;
+                                selectedEndDate = null;
+                                updateSlotsDisplay();
+                                updateBookBtn();
+                            } else {
+                                var startIdx = getHourIndex(selectedStart);
+                                var idx = getHourIndex(hourVal);
+                                var startDateObj = new Date(selectedStartDate);
+                                var endDateObj = new Date(dateVal);
+                                if (endDateObj > startDateObj || (endDateObj.getTime() === startDateObj.getTime() && idx > startIdx)) {
+                                    selectedEnd = hourVal;
+                                    selectedEndDate = dateVal;
+                                    updateSlotsDisplay();
+                                    updateBookBtn();
+                                } else {
+                                    selectedStart = hourVal;
+                                    selectedStartDate = dateVal;
+                                    selectedEnd = null;
+                                    selectedEndDate = null;
+                                    updateSlotsDisplay();
+                                    updateBookBtn();
+                                }
+                            }
+                            return;
+                        }
+                        if (isChillWorkPrime) {
+                            document.querySelectorAll('.slot.free').forEach(function(el) { el.classList.remove('selected'); });
+                            this.classList.add('selected');
+                            selectedStart = hourVal;
+                            selectedStartDate = dateVal;
+                            selectedEnd = null;
+                            selectedEndDate = null;
+                            var duration = 0;
+                            if (selectedTariffType === 'chill') duration = 6;
+                            else if (selectedTariffType === 'work') duration = 10;
+                            else if (selectedTariffType === 'prime') duration = 16;
+                            var endIdx = getHourIndex(selectedStart) + duration;
+                            if (endIdx >= HOURS.length) {
+                                var nextDate = new Date(dateVal);
+                                nextDate.setDate(nextDate.getDate() + 1);
+                                var nextDateStr = formatDate(nextDate);
+                                var remaining = endIdx - HOURS.length;
+                                selectedEnd = HOURS[remaining];
+                                selectedEndDate = nextDateStr;
+                                document.getElementById('timeRangeDisplay').textContent = selectedStart + ' — ' + selectedEnd + ' (след. день)';
+                            } else {
+                                selectedEnd = HOURS[endIdx];
+                                selectedEndDate = dateVal;
+                                document.getElementById('timeRangeDisplay').textContent = selectedStart + ' — ' + selectedEnd;
+                            }
+                            document.getElementById('bookingForm').style.display = 'block';
+                            updateBookBtn();
+                            return;
+                        }
+                        if (isNightTariff) {
+                            var hourNum = parseInt(hourVal.split(':')[0]);
+                            if (hourNum >= 22 || hourNum < 10) {
+                                selectedStart = '22:00';
+                                selectedEnd = '10:00';
+                                selectedStartDate = dateVal;
+                                var nextDate = new Date(dateVal);
+                                nextDate.setDate(nextDate.getDate() + 1);
+                                selectedEndDate = formatDate(nextDate);
+                                document.getElementById('timeRangeDisplay').textContent = '22:00 — 10:00 (след. день)';
+                                document.getElementById('bookingForm').style.display = 'block';
+                                updateBookBtn();
+                            } else {
+                                showToast('❌ Для Night пакета выберите время с 22:00 до 10:00', 'error');
+                            }
+                            return;
+                        }
+                    });
+                }
+                grid.appendChild(slot);
+            });
+            updateBookBtn();
+        }
+
+        function updateSlotsDisplay() {
+            document.querySelectorAll('.slot').forEach(function(el) {
+                el.classList.remove('selected-start', 'selected-end', 'in-range', 'selected');
+            });
+            if (!selectedStart || !selectedStartDate) {
+                document.getElementById('timeRangeDisplay').textContent = 'Не выбрано';
+                document.getElementById('bookingForm').style.display = 'none';
+                return;
+            }
+            var startIdx = getHourIndex(selectedStart);
+            var endIdx = selectedEnd ? getHourIndex(selectedEnd) : startIdx;
+            document.querySelectorAll('.slot.free').forEach(function(el) {
+                var hour = el.dataset.hour;
+                var date = el.dataset.date;
+                if (!hour || !date) return;
+                var idx = getHourIndex(hour);
+                if (date === selectedStartDate && idx === startIdx) {
+                    el.classList.add('selected-start');
+                } else if (selectedEnd && selectedEndDate && date === selectedEndDate && idx === endIdx) {
+                    el.classList.add('selected-end');
+                } else if (selectedEnd && selectedEndDate) {
+                    var startDateObj = new Date(selectedStartDate);
+                    var endDateObj = new Date(selectedEndDate);
+                    var currentDateObj = new Date(date);
+                    if (currentDateObj > startDateObj && currentDateObj < endDateObj) {
+                        el.classList.add('in-range');
+                    } else if (currentDateObj.getTime() === startDateObj.getTime() && idx > startIdx && idx < endIdx) {
+                        el.classList.add('in-range');
+                    } else if (currentDateObj.getTime() === endDateObj.getTime() && idx < endIdx && idx > startIdx) {
+                        el.classList.add('in-range');
+                    }
+                }
+            });
+            if (selectedStart && selectedEnd && selectedStartDate && selectedEndDate) {
+                var displayText = selectedStart + ' — ' + selectedEnd;
+                if (selectedStartDate !== selectedEndDate) {
+                    displayText += ' (след. день)';
+                }
+                document.getElementById('timeRangeDisplay').textContent = displayText;
+                document.getElementById('bookingForm').style.display = 'block';
+                if (selectedTariffType === 'start') {
+                    var price = calculateStartPrice(selectedStart, selectedEnd, selectedStartDate, selectedEndDate);
+                    document.getElementById('selectedPrice').textContent = price + ' ₽';
+                    var btn = document.getElementById('bookBtn');
+                    if (!btn.classList.contains('disabled')) {
+                        btn.textContent = 'Забронировать ' + price + ' ₽';
+                    }
+                }
+            } else if (selectedStart) {
+                document.getElementById('timeRangeDisplay').textContent = selectedStart + ' — ...';
+                document.getElementById('bookingForm').style.display = 'none';
+            }
+        }
+
+        function calculateStartPrice(startTime, endTime, startDate, endDate) {
+            var pricePerHour = 690;
+            var pricePerHalfHour = pricePerHour / 2;
+            function getTotalMinutes(time, dateStr) {
+                var parts = time.split(':');
+                var hours = parseInt(parts[0]);
+                var minutes = parseInt(parts[1]);
+                var date = new Date(dateStr);
+                var dateMinutes = date.getTime() / (1000 * 60);
+                return dateMinutes + hours * 60 + minutes;
+            }
+            var startMinutes = getTotalMinutes(startTime, startDate);
+            var endMinutes = getTotalMinutes(endTime, endDate);
+            var totalMinutes = endMinutes - startMinutes;
+            if (totalMinutes <= 0) return pricePerHour;
+            var hours = Math.floor(totalMinutes / 60);
+            var minutes = totalMinutes % 60;
+            var totalPrice = hours * pricePerHour;
+            if (minutes > 0) {
+                totalPrice += pricePerHalfHour;
+            }
+            return totalPrice;
+        }
+
+        function renderNightCalendar() {
+            var calendar = document.getElementById('nightCalendar');
+            calendar.innerHTML = '';
+            var dates = getDateRange();
+            dates.forEach(function(date) {
+                var dateStr = formatDate(date);
+                var isBooked = isNightBooked(dateStr);
+                var isSelected = (selectedNightDate === dateStr);
+                var dayEl = document.createElement('div');
+                dayEl.className = 'night-day';
+                if (isBooked) { dayEl.classList.add('booked'); }
+                else if (isSelected) { dayEl.classList.add('selected'); }
+                else { dayEl.classList.add('free'); }
+                var today = new Date();
+                var checkDate = new Date(dateStr);
+                if (checkDate < today && !isBooked) {
+                    dayEl.classList.remove('free');
+                    dayEl.classList.add('booked');
+                    dayEl.style.opacity = '0.5';
+                }
+                var dayName = getDayName(date);
+                var dayNumber = date.getDate();
+                var month = date.getMonth() + 1;
+                var nightEnd = getNightEndHour();
+                dayEl.innerHTML = '<div class="day-week">' + dayName + '</div><div class="day-number">' + dayNumber + '</div><div style="font-size:11px; opacity:0.6;">22:00-' + nightEnd + ':00</div>';
+                if (!isBooked && !dayEl.classList.contains('booked')) {
+                    dayEl.addEventListener('click', function() {
+                        selectedNightDate = dateStr;
+                        renderNightCalendar();
+                        updateBookBtn();
+                    });
+                }
+                calendar.appendChild(dayEl);
+            });
+        }
+
+        function updateBookBtn() {
+            var btn = document.getElementById('bookBtn');
+            if (!selectedTariff) {
+                btn.classList.add('disabled');
+                btn.textContent = 'Выберите тариф';
+                document.getElementById('bookingForm').style.display = 'none';
+                return;
+            }
+            if (selectedTariffType === 'night') {
+                if (selectedNightDate) {
+                    if (isNightBooked(selectedNightDate)) {
+                        btn.classList.add('disabled');
+                        btn.textContent = '❌ Эта ночь уже занята';
+                        return;
+                    }
+                    btn.classList.remove('disabled');
+                    btn.textContent = 'Забронировать ночь ' + selectedNightDate;
+                } else {
+                    btn.classList.add('disabled');
+                    btn.textContent = 'Выберите дату';
+                }
+                return;
+            }
+            if (selectedTariffType === 'start') {
+                if (selectedStart && selectedEnd && selectedStartDate && selectedEndDate) {
+                    btn.classList.remove('disabled');
+                    var price = calculateStartPrice(selectedStart, selectedEnd, selectedStartDate, selectedEndDate);
+                    btn.textContent = 'Забронировать ' + price + ' ₽';
+                } else if (selectedStart) {
+                    btn.classList.add('disabled');
+                    btn.textContent = 'Выберите конец';
+                } else {
+                    btn.classList.add('disabled');
+                    btn.textContent = 'Выберите время';
+                }
+                return;
+            }
+            if (selectedTariffType === 'chill' || selectedTariffType === 'work' || selectedTariffType === 'prime') {
+                if (selectedStart && selectedEnd && selectedStartDate && selectedEndDate) {
+                    btn.classList.remove('disabled');
+                    btn.textContent = 'Забронировать ' + selectedTariff.title + ' (' + selectedStart + ' — ' + selectedEnd + ')';
+                } else if (selectedStart) {
+                    btn.classList.add('disabled');
+                    btn.textContent = 'Выберите время';
+                } else {
+                    btn.classList.add('disabled');
+                    btn.textContent = 'Выберите время';
+                }
+                return;
+            }
+            btn.classList.add('disabled');
+            btn.textContent = 'Выберите время';
+        }
+
+        // ============================================
+        // ПРЕДОПЛАТА
+        // ============================================
+        var checkFileData = null;
+        var pendingBooking = null;
+        var bookingIdCounter = Date.now();
+
+        function handleCheckFile(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                checkFileData = e.target.result;
+                document.getElementById('checkFileName').textContent = file.name;
+                document.getElementById('checkUploaded').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function cancelPrepay() {
+            if (!confirm('Отменить предоплату? Бронь будет удалена.')) return;
+            if (pendingBooking) {
+                pendingBooking = null;
+                checkFileData = null;
+                document.getElementById('checkFileName').textContent = 'Файл не выбран';
+                document.getElementById('checkUploaded').style.display = 'none';
+                document.getElementById('checkFileInput').value = '';
+                document.getElementById('prepaySection').style.display = 'none';
+                showToast('❌ Предоплата отменена, бронь удалена', 'error');
+                return;
+            }
+            for (var i = 0; i < myBookings.length; i++) {
+                if (myBookings[i].status === 'waiting') {
+                    var booking = myBookings[i];
+                    var dates = booking.date.split(' — ');
+                    var times = booking.time.split(' — ');
+                    dates.forEach(function(dateStr, idx) {
+                        var startIdx = idx === 0 ? getHourIndex(times[0]) : 0;
+                        var endIdx = idx === 0 ? HOURS.length : getHourIndex(times[1]);
+                        if (dates.length === 1) {
+                            startIdx = getHourIndex(times[0]);
+                            endIdx = getHourIndex(times[1]);
+                        }
+                        for (var j = startIdx; j < endIdx; j++) {
+                            if (bookedSlots[dateStr]) {
+                                delete bookedSlots[dateStr][HOURS[j]];
+                            }
+                        }
+                    });
+                    myBookings.splice(i, 1);
+                    waitingBookingId = null;
+                    showToast('❌ Предоплата отменена, бронь удалена', 'error');
+                    document.getElementById('prepaySection').style.display = 'none';
+                    if (document.getElementById('page-waiting').classList.contains('active')) { goHome(); }
+                    renderSlots();
+                    renderBookings();
+                    renderAdminPanel();
+                    return;
+                }
+            }
+            showToast('❌ Нет активной предоплаты', 'error');
+        }
+
+        function submitPrepay() {
+            if (!checkFileData) {
+                showToast('❌ Прикрепите чек', 'error');
+                return;
+            }
+            if (!pendingBooking) {
+                showToast('❌ Сначала выберите бронь', 'error');
+                return;
+            }
+
+            var booking = pendingBooking;
+            booking.checkImage = checkFileData;
+
+            // Отправляем на сервер
+            var formData = new FormData();
+            formData.append('date', booking.date);
+            formData.append('time', booking.time);
+            formData.append('start_date', booking.startDate);
+            formData.append('end_date', booking.endDate);
+            formData.append('start_time', booking.startTime);
+            formData.append('end_time', booking.endTime);
+            formData.append('client_name', booking.name);
+            formData.append('client_phone', booking.phone);
+            formData.append('service', booking.service);
+            formData.append('duration', booking.duration);
+            formData.append('price', booking.price);
+            formData.append('status', 'waiting');
+            formData.append('role', currentRole);
+            formData.append('booking_id', booking.id);
+
+            // Конвертируем base64 в файл
+            var file = dataURLtoFile(booking.checkImage, 'check.jpg');
+            formData.append('check', file);
+
+            fetch(API_URL + '/api/bookings', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    waitingBookingId = data.booking.id;
+                    showToast('✅ Чек отправлен! Сумма предоплаты: ' + booking.prepayAmount + ' ₽', 'success');
+                    pendingBooking = null;
+                    checkFileData = null;
+                    document.getElementById('checkFileName').textContent = 'Файл не выбран';
+                    document.getElementById('checkUploaded').style.display = 'none';
+                    document.getElementById('checkFileInput').value = '';
+                    document.getElementById('prepaySection').style.display = 'none';
+                    // Переключаем на страницу ожидания
+                    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+                    document.getElementById('page-waiting').classList.add('active');
+                    document.getElementById('bottomNav').classList.add('hidden');
+                    loadBookings();
+                } else {
+                    showToast('❌ Ошибка: ' + data.error, 'error');
+                }
+            })
+            .catch(function(error) {
+                showToast('❌ Ошибка соединения с сервером', 'error');
+                console.error(error);
+            });
+        }
+
+        function dataURLtoFile(dataurl, filename) {
+            var arr = dataurl.split(',');
+            var mime = arr[0].match(/:(.*?);/)[1];
+            var bstr = atob(arr[1]);
+            var n = bstr.length;
+            var u8arr = new Uint8Array(n);
+            while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+            }
+            return new File([u8arr], filename, { type: mime });
+        }
+
+        function cancelWaitingBooking() {
+            if (!confirm('Отменить бронь? Она будет удалена.')) return;
+            if (waitingBookingId) {
+                for (var i = 0; i < myBookings.length; i++) {
+                    if (myBookings[i].id === waitingBookingId) {
+                        var booking = myBookings[i];
+                        var dates = booking.date.split(' — ');
+                        var times = booking.time.split(' — ');
+                        dates.forEach(function(dateStr, idx) {
+                            var startIdx = idx === 0 ? getHourIndex(times[0]) : 0;
+                            var endIdx = idx === 0 ? HOURS.length : getHourIndex(times[1]);
+                            if (dates.length === 1) {
+                                startIdx = getHourIndex(times[0]);
+                                endIdx = getHourIndex(times[1]);
+                            }
+                            for (var j = startIdx; j < endIdx; j++) {
+                                if (bookedSlots[dateStr]) {
+                                    delete bookedSlots[dateStr][HOURS[j]];
+                                }
+                            }
+                        });
+                        myBookings.splice(i, 1);
+                        waitingBookingId = null;
+                        showToast('❌ Бронь отменена', 'error');
+                        goHome();
+                        renderSlots();
+                        renderBookings();
+                        renderAdminPanel();
+                        return;
+                    }
+                }
+                waitingBookingId = null;
+                showToast('❌ Бронь не найдена', 'error');
+                goHome();
+            } else {
+                showToast('❌ Нет активной брони', 'error');
+                goHome();
+            }
+        }
+
+        // ============================================
+        // МОДАЛКИ
+        // ============================================
+        function openModal(title, sub, price, oldPrice, desc, action) {
+            document.getElementById('tTitle').textContent = title;
+            document.getElementById('tSub').textContent = sub || '';
+            document.getElementById('tPrice').innerHTML = price;
+            var oldEl = document.getElementById('tOld');
+            if (oldPrice && oldPrice !== '') {
+                oldEl.textContent = oldPrice;
+                oldEl.style.display = 'inline';
+            } else {
+                oldEl.style.display = 'none';
+            }
+            document.getElementById('tDesc').textContent = desc || '';
+            document.getElementById('modalBtn').textContent = action === 'buy' ? '📩 Приобрести' : 'Забронировать';
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+        function handleModalAction() {
+            if (document.getElementById('modalBtn').textContent.includes('Приобрести')) {
+                window.open('https://t.me/ваш_юзернейм', '_blank');
+                closeModal();
+            } else {
+                closeModal();
+                navigateTo('page-book');
+                var serviceTitle = document.getElementById('tTitle').textContent;
+                var cards = document.querySelectorAll('.tariff-card');
+                cards.forEach(function(c) {
+                    if (c.dataset.title === serviceTitle) {
+                        selectTariff(c, serviceTitle, document.getElementById('tSub').textContent, document.getElementById('tPrice').textContent.trim(), c.dataset.type);
+                    }
+                });
+            }
+        }
+
+        function openGear() { document.getElementById('modalGear').classList.add('show'); }
+        function closeGear() { document.getElementById('modalGear').classList.remove('show'); }
+
+        // ============================================
+        // УПРАВЛЕНИЕ БРОНЯМИ
+        // ============================================
+        function extendBooking(id, minutes) {
+            var booking = null;
+            var index = -1;
+            for (var i = 0; i < myBookings.length; i++) {
+                if (myBookings[i].id === id) { booking = myBookings[i]; index = i; break; }
+            }
+            if (!booking) { showToast('❌ Бронь не найдена', 'error'); return; }
+            if (booking.status === 'cancelled' || booking.status === 'rejected' || booking.status === 'stolen') {
+                showToast('❌ Бронь неактивна', 'error'); return;
+            }
+            if (booking.status === 'waiting') { showToast('❌ Бронь ожидает подтверждения', 'error'); return; }
+
+            var dateParts = booking.date.split(' — ');
+            var lastDate = dateParts[dateParts.length - 1];
+            var currentEnd = booking.time.split(' — ')[1];
+            var endIdx = getHourIndex(currentEnd);
+            var newEndIdx = endIdx + (minutes / 30);
+            if (newEndIdx >= HOURS.length) {
+                showToast('❌ Нельзя продлить после 23:30', 'error');
+                return;
+            }
+            var conflict = false;
+            for (var i = endIdx; i < newEndIdx; i++) {
+                if (bookedSlots[lastDate] && bookedSlots[lastDate][HOURS[i]] === 'booked') { conflict = true; break; }
+            }
+            if (conflict) {
+                showToast('❌ Некоторые часы уже заняты!', 'error');
+                return;
+            }
+            for (var i = endIdx; i < getHourIndex(currentEnd); i++) {
+                delete bookedSlots[lastDate][HOURS[i]];
+            }
+            for (var i = endIdx; i < newEndIdx; i++) {
+                bookedSlots[lastDate][HOURS[i]] = 'booked';
+            }
+            booking.time = booking.time.split(' — ')[0] + ' — ' + HOURS[newEndIdx];
+            myBookings[index] = booking;
+            showToast('✅ Продлено до ' + HOURS[newEndIdx], 'success');
+            renderSlots();
+            renderBookings();
+            renderAdminPanel();
+        }
+
+        function cancelBooking(id) {
+            if (!confirm('Отменить бронь?')) return;
+            var booking = null;
+            var index = -1;
+            for (var i = 0; i < myBookings.length; i++) {
+                if (myBookings[i].id === id) { booking = myBookings[i]; index = i; break; }
+            }
+            if (!booking) { showToast('❌ Бронь не найдена', 'error'); return; }
+            if (booking.status === 'cancelled' || booking.status === 'rejected' || booking.status === 'stolen') {
+                showToast('❌ Бронь уже неактивна', 'error'); return;
+            }
+            if (booking.status === 'waiting') {
+                var dates = booking.date.split(' — ');
+                var times = booking.time.split(' — ');
+                dates.forEach(function(dateStr, idx) {
+                    var startIdx = idx === 0 ? getHourIndex(times[0]) : 0;
+                    var endIdx = idx === 0 ? HOURS.length : getHourIndex(times[1]);
+                    if (dates.length === 1) {
+                        startIdx = getHourIndex(times[0]);
+                        endIdx = getHourIndex(times[1]);
+                    }
+                    for (var j = startIdx; j < endIdx; j++) {
+                        if (bookedSlots[dateStr]) {
+                            delete bookedSlots[dateStr][HOURS[j]];
+                        }
+                    }
+                });
+                if (booking.id === waitingBookingId) waitingBookingId = null;
+                myBookings.splice(index, 1);
+                showToast('❌ Бронь отменена (ожидала подтверждения)', 'error');
+                if (document.getElementById('page-waiting').classList.contains('active')) { goHome(); }
+                renderSlots();
+                renderBookings();
+                renderAdminPanel();
+                return;
+            }
+            var dates = booking.date.split(' — ');
+            var times = booking.time.split(' — ');
+            dates.forEach(function(dateStr, idx) {
+                var startIdx = idx === 0 ? getHourIndex(times[0]) : 0;
+                var endIdx = idx === 0 ? HOURS.length : getHourIndex(times[1]);
+                if (dates.length === 1) {
+                    startIdx = getHourIndex(times[0]);
+                    endIdx = getHourIndex(times[1]);
+                }
+                for (var i = startIdx; i < endIdx; i++) {
+                    if (bookedSlots[dateStr]) {
+                        delete bookedSlots[dateStr][HOURS[i]];
+                    }
+                }
+            });
+            booking.status = 'cancelled';
+            myBookings[index] = booking;
+            showToast('❌ Бронь отменена', 'error');
+            renderSlots();
+            renderBookings();
+            renderAdminPanel();
+        }
+
+        // ============================================
+        // АДМИН-ПАНЕЛЬ
+        // ============================================
+        function renderAdminPanel() {
+            if (currentRole !== 'admin') return;
+            var active = 0, waiting = 0, cancelled = 0, total = 0, stolen = 0;
+            myBookings.forEach(function(b) {
+                total++;
+                if (b.status === 'active' || b.status === 'confirmed') active++;
+                else if (b.status === 'waiting') waiting++;
+                else if (b.status === 'cancelled' || b.status === 'rejected') cancelled++;
+                else if (b.status === 'stolen') stolen++;
+            });
+            document.getElementById('statActive').textContent = active;
+            document.getElementById('statWaiting').textContent = waiting;
+            document.getElementById('statCancelled').textContent = cancelled + stolen;
+            document.getElementById('statTotal').textContent = total;
+
+            var container = document.getElementById('adminBookingsList');
+            if (myBookings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>Нет броней</p></div>';
+                return;
+            }
+            var html = '';
+            var sorted = myBookings.slice().sort(function(a, b) {
+                if (a.status === 'waiting' && b.status !== 'waiting') return -1;
+                if (a.status !== 'waiting' && b.status === 'waiting') return 1;
+                return 0;
+            });
+            sorted.forEach(function(b) {
+                var statusMap = {
+                    'active': '✅ Активна',
+                    'confirmed': '✅ Подтверждена',
+                    'waiting': '⏳ Ожидает',
+                    'stolen': '🟥 УКРАДЕНА',
+                    'rejected': '❌ Отклонена',
+                    'cancelled': '❌ Отменена'
+                };
+                var statusText = statusMap[b.status] || b.status;
+                var statusClass = b.status === 'active' || b.status === 'confirmed' ? 'active' :
+                    b.status === 'waiting' ? 'waiting' :
+                    b.status === 'stolen' ? 'stolen' :
+                    b.status === 'rejected' ? 'rejected' : 'cancelled';
+                var actions = '';
+                if (b.status === 'waiting') {
+                    actions += '<button class="check-btn" onclick="viewCheck(' + b.id + ')">📎 Чек</button>';
+                    actions += '<button class="confirm-btn" onclick="adminConfirmBooking(' + b.id + ')">✅ Подтвердить</button>';
+                    actions += '<button class="reject-btn" onclick="adminRejectBooking(' + b.id + ')">❌ Отклонить</button>';
+                } else if (b.status === 'active' || b.status === 'confirmed') {
+                    actions += '<button class="admin-cancel" onclick="adminCancelBooking(' + b.id + ')">✕ Отменить</button>';
+                }
+                var roleLabel = '';
+                if (b.role === 'studio') roleLabel = ' 🎵';
+                else if (b.role === 'admin') roleLabel = ' 👑';
+                else roleLabel = ' 👤';
+                html += '<div class="admin-booking-item"><div class="info"><div class="date-time">📅 ' + b.date + '</div><div class="date-time" style="font-size:14px; color:#8e8e93;">🕐 ' + b.time + '</div><div class="details">🎵 ' + b.service + ' (' + b.duration + ') · 👤 ' + b.client_name + roleLabel + ' · 💰 ' + b.price + ' · 📞 ' + b.client_phone + '</div><span class="status ' + statusClass + '">' + statusText + '</span><div class="actions">' + actions + '</div></div></div>';
+            });
+            container.innerHTML = html;
+        }
+
+        function viewCheck(id) {
+            var booking = null;
+            for (var i = 0; i < myBookings.length; i++) {
+                if (myBookings[i].id === id) { booking = myBookings[i]; break; }
+            }
+            if (!booking || !booking.check_image) {
+                showToast('❌ Чек не найден', 'error');
+                return;
+            }
+            document.getElementById('checkModalTitle').textContent = 'Чек для брони #' + booking.id;
+            document.getElementById('checkModalImage').src = booking.check_image;
+            document.getElementById('checkModalInfo').innerHTML = '<strong>Клиент:</strong> ' + booking.client_name + '<br><strong>Дата:</strong> ' + booking.date + '<br><strong>Время:</strong> ' + booking.time + '<br><strong>Сумма:</strong> ' + booking.price;
+            document.getElementById('checkModal').classList.add('show');
+        }
+
+        function closeCheckModal() {
+            document.getElementById('checkModal').classList.remove('show');
+        }
+
+        function adminConfirmBooking(id) {
+            if (!confirm('Подтвердить бронь #' + id + '?')) return;
+            fetch(API_URL + '/api/bookings/' + id + '/status', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'confirmed' })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.booking.id === waitingBookingId) { waitingBookingId = null; }
+                    if (document.getElementById('page-waiting').classList.contains('active')) { goHome(); }
+                    showToast('✅ Бронь #' + id + ' подтверждена!', 'success');
+                    loadBookings();
+                } else {
+                    showToast('❌ Ошибка: ' + data.error, 'error');
+                }
+            })
+            .catch(function(error) {
+                showToast('❌ Ошибка соединения', 'error');
+                console.error(error);
+            });
+        }
+
+        function adminRejectBooking(id) {
+            if (!confirm('Отклонить бронь #' + id + '?')) return;
+            fetch(API_URL + '/api/bookings/' + id + '/status', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'rejected' })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.booking.id === waitingBookingId) { waitingBookingId = null; }
+                    if (document.getElementById('page-waiting').classList.contains('active')) { goHome(); }
+                    showToast('❌ Бронь #' + id + ' отклонена', 'error');
+                    loadBookings();
+                } else {
+                    showToast('❌ Ошибка: ' + data.error, 'error');
+                }
+            })
+            .catch(function(error) {
+                showToast('❌ Ошибка соединения', 'error');
+                console.error(error);
+            });
+        }
+
+        function adminCancelBooking(id) {
+            if (!confirm('Отменить бронь #' + id + '?')) return;
+            fetch(API_URL + '/api/bookings/' + id + '/status', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'cancelled' })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('✅ Бронь #' + id + ' отменена админом', 'success');
+                    loadBookings();
+                } else {
+                    showToast('❌ Ошибка: ' + data.error, 'error');
+                }
+            })
+            .catch(function(error) {
+                showToast('❌ Ошибка соединения', 'error');
+                console.error(error);
+            });
+        }
+
+        // ============================================
+        // СПИСОК БРОНЕЙ
+        // ============================================
+        function renderBookings() {
+            var container = document.getElementById('bookingsList');
+            var userBookings = [];
+            for (var i = 0; i < myBookings.length; i++) {
+                var b = myBookings[i];
+                if (currentRole === 'admin' || currentRole === 'studio') {
+                    userBookings.push(b);
+                } else {
+                    if (b.role === 'client' || b.role === undefined || b.role === '') {
+                        userBookings.push(b);
+                    }
+                }
+            }
+            if (userBookings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>У вас пока нет броней</p></div>';
+                return;
+            }
+            var html = '';
+            userBookings.forEach(function(b) {
+                var statusMap = {
+                    'active': '✅ Активна',
+                    'confirmed': '✅ Подтверждена',
+                    'waiting': '⏳ Ожидает подтверждения',
+                    'stolen': '🟥 УКРАДЕНА!',
+                    'rejected': '❌ Отклонена',
+                    'cancelled': '❌ Отменена'
+                };
+                var statusText = statusMap[b.status] || b.status;
+                var statusClass = b.status === 'active' || b.status === 'confirmed' ? 'active' :
+                    b.status === 'waiting' ? 'waiting' :
+                    b.status === 'stolen' ? 'stolen' :
+                    b.status === 'rejected' ? 'rejected' : 'cancelled';
+                var actions = '';
+                if (b.status === 'active' || b.status === 'confirmed') {
+                    actions = '<div class="actions"><button onclick="extendBooking(' + b.id + ', 30)">+30 мин</button><button onclick="extendBooking(' + b.id + ', 60)">+1 ч</button><button onclick="extendBooking(' + b.id + ', 120)">+2 ч</button><button class="cancel" onclick="cancelBooking(' + b.id + ')">✕ Отмена</button></div>';
+                } else if (b.status === 'waiting') {
+                    actions = '<div class="actions"><button class="cancel" onclick="cancelBooking(' + b.id + ')">✕ Отмена</button></div>';
+                }
+                var roleLabel = '';
+                if (b.role === 'studio') roleLabel = ' 🎵 участник';
+                else if (b.role === 'admin') roleLabel = ' 👑 админ';
+                else roleLabel = ' 👤 клиент';
+                html += '<div class="booking-item"><div class="info"><div class="date-time"><span class="emoji-bw">📅</span> ' + b.date + '</div><div class="date-time" style="font-size:14px; color:#8e8e93;"><span class="emoji-bw">🕐</span> ' + b.time + '</div><div class="details"><span class="emoji-bw">🎵</span> ' + b.service + ' (' + b.duration + ') · <span class="emoji-bw">👤</span> ' + b.client_name + roleLabel + ' · <span class="emoji-bw">💰</span> ' + b.price + '</div><span class="status ' + statusClass + '">' + statusText + '</span>' + actions + '</div></div>';
+            });
+            container.innerHTML = html;
+        }
+
+        // ============================================
+        // УВЕДОМЛЕНИЯ
+        // ============================================
+        function showToast(message, type) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + (type || '');
+            toast.style.display = 'block';
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(function() { toast.style.display = 'none'; }, 3000);
+        }
+
+        // ============================================
+        // ЗАПУСК
+        // ============================================
+        function init() {
+            var today = new Date();
+            selectedDate = today;
+            currentDateStr = formatDate(today);
+            startDayDate = currentDateStr;
+            endDayDate = currentDateStr;
+
+            var role = getUserRole(currentUserId);
+            setRole(role);
+
+            renderDates();
+            renderSlots();
+            renderNightCalendar();
+            updateBookBtn();
+            renderBookings();
+            renderAdminPanel();
+            document.getElementById('prepaySection').style.display = 'none';
+
+            console.log('✅ Приложение запущено! Роль:', role);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
